@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <!--
   =====================================================================
@@ -305,7 +304,8 @@
       (a folha de sprites que está no mesmo lugar do index.html).
     */
 
-    /* O PALCO: a faixa logo abaixo do título onde o Link anda. */
+    /* O PALCO: a faixa logo abaixo do título, a "casa" do Link.
+       A linha pontilhada é o chão dele. */
     .link-palco {
       position: relative;
       height: 100px;
@@ -313,16 +313,52 @@
       border-bottom: 2px dotted rgba(185, 141, 82, 0.55);
     }
 
-    /* O CORPO DO LINK: a caixinha que se move pelo palco. */
+    /* PALCO DESTRUÍDO (depois da bomba): o chão some e fica uma marca. */
+    .link-palco.destruido {
+      border-bottom-color: transparent;
+    }
+
+    .link-palco.destruido::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: -5px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(35, 22, 8, 0.6) 0%, rgba(35, 22, 8, 0) 70%);
+    }
+
+    /* O MUNDO DO LINK: uma camada transparente por cima da página inteira,
+       onde ele anda, pula e cai. Ela não atrapalha os cliques no resto. */
+    .link-mundo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* O CORPO DO LINK: a caixinha que se move pelo mundo. */
     .link-corpo {
       position: absolute;
       left: 0;
-      bottom: 2px;
+      top: 0;
       width: 80px;
       height: 80px;
-      cursor: pointer;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       will-change: transform;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .link-corpo.segurado {
+      cursor: grabbing;
     }
 
     /* O DESENHO (canvas) — "pixelated" deixa os pixels nítidos. */
@@ -333,6 +369,7 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       filter: drop-shadow(0 4px 3px rgba(60, 45, 20, 0.35));
+      -webkit-user-drag: none;
     }
 
     /* O BALÃOZINHO que aparece em cima do Link. */
@@ -351,6 +388,7 @@
       pointer-events: none;
       white-space: nowrap;
       transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2;
     }
 
     .link-balao.mostrar {
@@ -358,7 +396,7 @@
       transform: translateX(-50%) scale(1);
     }
 
-    /* AS FAÍSCAS DA EXPLOSÃO (quadradinhos de pixel). */
+    /* AS FAÍSCAS E PEDACINHOS das explosões (quadradinhos de pixel). */
     .link-faisca {
       position: absolute;
       z-index: 5;
@@ -378,7 +416,37 @@
       background: radial-gradient(circle, #fff 0%, #ffe27a 40%, rgba(255, 160, 40, 0) 70%);
     }
 
-    /* A espada do topo fica clicável (chama o Link de volta). */
+    /* A BOMBA 💣: pisca cada vez mais rápido até explodir. */
+    .link-bomba {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 30px;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 3;
+      animation: bombaPiscar 0.4s ease-in-out infinite alternate;
+    }
+
+    .link-bomba .pavio {
+      position: absolute;
+      right: -8px;
+      top: -10px;
+      font-size: 16px;
+      animation: pavioBrilhar 0.15s linear infinite alternate;
+    }
+
+    @keyframes bombaPiscar {
+      from { filter: brightness(1); }
+      to   { filter: brightness(2.4) sepia(1) saturate(6) hue-rotate(-25deg); }
+    }
+
+    @keyframes pavioBrilhar {
+      from { opacity: 0.4; transform: scale(0.8); }
+      to   { opacity: 1;   transform: scale(1.3); }
+    }
+
+    /* A espada do topo fica clicável (chama o Link de volta para casa). */
     .emoji.clicavel {
       cursor: pointer;
       user-select: none;
@@ -418,11 +486,11 @@
     <!-- ✏️ TROQUE: o título do seu site. <h1> é o título principal. -->
     <h1>The Legend of Zelda: Ocarina of Time</h1>
 
-    <!-- 🧝 O PALCO DO LINK (parte nova): é aqui que o Link fica em pé,
-         anda de um lado para o outro e reage quando você mexe nas coisas.
-         Clique nele para ver o que acontece! -->
+    <!-- 🧝 O PALCO DO LINK (parte nova): é a "casa" do Link, logo abaixo
+         do título. Ele começa aqui, mas pode pular e andar por outros
+         lugares da página. Segure e arraste, clique, ou clique 2 vezes! -->
     <div class="link-palco" id="linkPalco">
-      <div class="link-corpo" id="linkCorpo" role="button" aria-label="Link em pixel art. Clique nele!">
+      <div class="link-corpo" id="linkCorpo" role="button" aria-label="Link em pixel art. Arraste, clique ou clique duas vezes!">
         <div class="link-balao" id="linkBalao"></div>
         <canvas id="linkTela" width="80" height="80"></canvas>
       </div>
@@ -508,12 +576,17 @@
   <!--
     🧝 O CÉREBRO DO LINK (parte nova, é outro <script>, separado do robô)
 
-    Este JavaScript faz o Link:
-      • ficar parado respirando perto do título;
-      • passear de um lado para o outro;
-      • reagir quando você passa o mouse nos itens da lista;
-      • EXPLODIR quando você clica nele (e sumir);
-      • voltar quando você clicar na espada 🗡️ lá em cima.
+    O que o Link faz:
+      • fica em pé perto do título, respirando, e depois passeia;
+      • PULA entre o título, os textos e os itens da lista (eles são
+        o "chão" dele) e anda por outros lugares da página;
+      • passou o mouse num item da lista? Ele pula até lá e mostra o emoji;
+      • SEGURE e ARRASTE: ele se debate tentando escapar. Soltou? Ele cai;
+      • 1 clique: ele dá um pulinho;
+      • 2 cliques rápidos: ele solta uma BOMBA 💣. Ela explode, destrói
+        o palco e o Link cai no fundo e some;
+      • clicar na espada 🗡️ do topo leva o Link de volta para casa
+        (e, se ele tiver caído, ele reaparece).
 
     O desenho vem do arquivo "link-sprites.png". Cada "quadro" abaixo é
     um pedacinho da folha: x e y dizem onde ele começa, w e h o tamanho.
@@ -526,15 +599,25 @@
       var corpo  = document.getElementById('linkCorpo');
       var tela   = document.getElementById('linkTela');
       var balao  = document.getElementById('linkBalao');
-      if (!palco || !corpo || !tela || !tela.getContext) return;
+      var cartao = document.querySelector('main');
+      if (!palco || !corpo || !tela || !tela.getContext || !cartao) return;
 
       var ctx = tela.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       var LARG = tela.width, ALT = tela.height;
 
-      // Quem prefere menos movimento: o Link só fica parado (sem passear).
+      // Quem prefere menos movimento: o Link não passeia sozinho.
       var pouco = window.matchMedia &&
                   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function rand(a, b) { return a + Math.random() * (b - a); }
+      function trava(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+      // ---------- O MUNDO (camada por cima da página) ----------
+      var mundo = document.createElement('div');
+      mundo.className = 'link-mundo';
+      document.body.appendChild(mundo);
+      mundo.appendChild(corpo);   // tira o Link do palco e põe no mundo
 
       // ---------- OS QUADROS DA FOLHA DE SPRITES ----------
       // Parado, de frente (linha 1): 3 quadros.
@@ -543,10 +626,9 @@
         { x: 79,  y: 7, w: 59, h: 77 },
         { x: 150, y: 7, w: 66, h: 77 }
       ];
-      // Ordem do "respirar": 0, 1, 2, 1...
-      var CICLO_PARADO = [0, 1, 2, 1];
+      var CICLO_PARADO = [0, 1, 2, 1];   // ordem do "respirar"
 
-      // Função que monta os 10 quadros de uma linha de caminhada.
+      // Monta os 10 quadros de uma linha de caminhada.
       function linha(inicios, y, h, ultimaLarg) {
         var lista = [];
         for (var i = 0; i < inicios.length; i++) {
@@ -555,6 +637,8 @@
         }
         return lista;
       }
+      // Andando de FRENTE (linha 5): usado quando ele se debate ou se assusta.
+      var FRENTE   = linha([2, 77, 149, 224, 297, 372, 448, 519, 592, 664], 321, 80, 68);
       // Andando para a ESQUERDA (linha 6) e para a DIREITA (linha 8).
       var ESQUERDA = linha([2, 80, 150, 225, 299, 372, 447, 521, 597, 668], 401, 77, 66);
       var DIREITA  = linha([2, 80, 152, 224, 297, 371, 442, 521, 600, 664], 560, 76, 71);
@@ -563,12 +647,15 @@
       var img = new Image();
       var pronto = false;
       // ✏️ O caminho da imagem (mesma pasta do index.html).
-      img.src = 'link-sprites.png?v=2';
-      img.onload = function () { pronto = true; desenhar(PARADO[0]); };
-      img.onerror = function () { palco.style.display = 'none'; }; // sem imagem, some sem quebrar o site
+      img.src = 'link-sprites.png?v=1';
+      img.onload = function () { pronto = true; };
+      img.onerror = function () {   // sem imagem, some sem quebrar o site
+        palco.style.display = 'none';
+        mundo.style.display = 'none';
+        estado = 'sumido';
+      };
 
       function desenhar(q) {
-        if (!pronto) return;
         ctx.clearRect(0, 0, LARG, ALT);
         // Alinha os pés embaixo e centraliza: assim ele não "treme".
         var dx = Math.round((LARG - q.w) / 2);
@@ -577,186 +664,515 @@
       }
 
       // ---------- ESTADO DO LINK ----------
+      // estado: 'parado', 'andando', 'ar' (pulando/caindo), 'segurado',
+      //         'explodido' (voando depois da bomba) ou 'sumido'.
+      var estado = 'parado';
+      var x = 0, y = 0;            // posição dos PÉS na página (pixels)
+      var vx = 0, vy = 0;          // velocidade
+      var G = 1800;                // gravidade
+      var MAXSUBIDA = 230;         // o quanto ele consegue pular para cima
+      var platKey = 'palco';       // em qual "chão" ele está (null = no ar)
+      var dir = 1;                 // 1 = direita, -1 = esquerda
+      var tempo = 0;               // tempo no estado atual
+      var espera = 1.5;            // quanto tempo ele fica parado
+      var alvoX = 0;               // para onde ele quer andar
+      var giro = 0, spin = 0;      // rotação quando voa
       var vivo = true;
-      var x = 0;                 // posição no palco (pixels)
-      var alvo = 0;              // para onde ele quer ir
-      var modo = 'parado';       // 'parado' ou 'andando'
-      var tempoModo = 0;         // quanto tempo no modo atual
-      var duracaoParado = 1.5;   // quanto tempo vai ficar parado
-      var pulo = 0;              // 0 = no chão; de 0 a 1 = pulando
-      var pulando = false;
-      var dir = 1;               // 1 = direita, -1 = esquerda
-      var VELOCIDADE = 46;       // pixels por segundo
+      var emBomba = false;
+      var palcoQuebrado = false;
+      var arrasto = null;
+      var ultimoToque = 0;
+      var bomba = null;
+      var plataformas = [];
+      var H = 0, W = 0;
+      var ultimo = 0;
+      var ultimoSB = -1;
 
-      function maxX() { return Math.max(0, palco.clientWidth - LARG); }
-
-      function aplicar() {
-        var y = 0;
-        if (pulando) y = -Math.sin(pulo * Math.PI) * 20;
-        corpo.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      // ---------- MEDINDO A PÁGINA ----------
+      function medir() {
+        var r = cartao.getBoundingClientRect();
+        var h = Math.max(window.innerHeight, r.bottom + window.pageYOffset + 48);
+        if (h !== H) { H = h; mundo.style.height = H + 'px'; }
+        W = mundo.clientWidth || window.innerWidth;
       }
 
-      // Começa no meio do palco, perto do título.
-      function posicaoInicial() { x = Math.round(maxX() / 2); alvo = x; aplicar(); }
-      posicaoInicial();
-      window.addEventListener('resize', function () {
-        x = Math.min(x, maxX()); alvo = Math.min(alvo, maxX()); aplicar();
-      });
+      // Os "chãos" onde o Link pode pisar: o palco, o título, os textos
+      // e os itens da lista (pisa na borda de cima deles).
+      function lerPlataformas() {
+        var sx = window.pageXOffset, sy = window.pageYOffset, lista = [];
+        var cr = cartao.getBoundingClientRect();
+        if (!palcoQuebrado) {
+          var pr = palco.getBoundingClientRect();
+          lista.push({ key: 'palco', el: palco, y: pr.bottom + sy - 2,
+                       cx0: pr.left + sx, cx1: pr.right + sx,
+                       ax0: pr.left + sx + 10, ax1: pr.right + sx - 10 });
+        }
+        var els = document.querySelectorAll('main h1, main p, main li');
+        for (var i = 0; i < els.length; i++) {
+          var r = els[i].getBoundingClientRect();
+          if (r.width < 10 || r.height < 5) continue;
+          lista.push({ key: 'e' + i, el: els[i], y: r.top + sy + 3,
+                       cx0: r.left + sx, cx1: r.right + sx,
+                       ax0: r.left + sx + 16, ax1: r.right + sx - 16 });
+        }
+        // O chão lá embaixo da página (onde ele cai se escapar de tudo).
+        lista.push({ key: 'chao', el: null, y: H - 12,
+                     cx0: -100000, cx1: 100000,
+                     ax0: cr.left + sx - 140, ax1: cr.right + sx + 140 });
+        return lista;
+      }
 
-      // ---------- BALÃOZINHO ----------
+      function porChave(k) {
+        for (var i = 0; i < plataformas.length; i++) if (plataformas[i].key === k) return plataformas[i];
+        return null;
+      }
+      function porElemento(el) {
+        for (var i = 0; i < plataformas.length; i++) if (plataformas[i].el === el) return plataformas[i];
+        return null;
+      }
+      // Procura um chão que o Link atravessou caindo de y0 até y1.
+      function achar(px, y0, y1) {
+        var melhor = null;
+        for (var i = 0; i < plataformas.length; i++) {
+          var p = plataformas[i];
+          if (px >= p.cx0 && px <= p.cx1 && y0 <= p.y + 1 && y1 >= p.y) {
+            if (!melhor || p.y < melhor.y) melhor = p;
+          }
+        }
+        return melhor;
+      }
+
+      // ---------- EFEITOS VISUAIS ----------
       var timerBalao = null;
-      function falar(emoji) {
-        balao.textContent = emoji;
+      function falar(txt, ms) {
+        balao.textContent = txt;
         balao.classList.add('mostrar');
         clearTimeout(timerBalao);
-        timerBalao = setTimeout(function () { balao.classList.remove('mostrar'); }, 1400);
+        timerBalao = setTimeout(function () { balao.classList.remove('mostrar'); }, ms || 1400);
       }
 
-      function pular() {
-        if (!vivo || pulando || pouco) return;
-        pulando = true; pulo = 0;
+      function clarao(px, py, escala, dur) {
+        var c = document.createElement('div');
+        c.className = 'link-clarao';
+        c.style.left = px + 'px';
+        c.style.top = py + 'px';
+        mundo.appendChild(c);
+        if (c.animate) {
+          c.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(' + escala + ')', opacity: 0 }],
+                    { duration: dur, easing: 'ease-out' }).onfinish = function () { c.remove(); };
+        } else { c.remove(); }
+      }
+
+      function faiscas(px, py, n, cores, dmin, dmax) {
+        for (var i = 0; i < n; i++) {
+          var f = document.createElement('span');
+          f.className = 'link-faisca';
+          var tam = 5 + Math.floor(Math.random() * 3) * 3;
+          f.style.width = f.style.height = tam + 'px';
+          f.style.background = cores[Math.floor(Math.random() * cores.length)];
+          f.style.left = (px - tam / 2) + 'px';
+          f.style.top = (py - tam / 2) + 'px';
+          mundo.appendChild(f);
+          var ang = Math.random() * Math.PI * 2, dist = rand(dmin, dmax);
+          var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 20;
+          if (f.animate) {
+            f.animate([
+              { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+              { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rand(-270, 270) + 'deg) scale(0.2)', opacity: 0 }
+            ], { duration: rand(600, 1100), easing: 'cubic-bezier(.1,.7,.3,1)' })
+              .onfinish = (function (el) { return function () { el.remove(); }; })(f);
+          } else { f.remove(); }
+        }
+      }
+
+      var CORES_FOGO = ['#ff9a2e', '#ffd84d', '#fff3a8', '#ffffff', '#e8541e', '#5a4a3a'];
+      var CORES_MAGIA = ['#fff3a8', '#ffffff', '#6fbf3e', '#ffd84d'];
+      var CORES_PALCO = ['#c29a75', '#b98d52', '#8a6a45', '#e8e3c9', '#6c8b50'];
+
+      // ---------- AÇÕES DO LINK ----------
+      function noChao() { return platKey !== null && estado !== 'ar' && estado !== 'segurado' && estado !== 'explodido' && estado !== 'sumido'; }
+
+      // Um pulinho no lugar.
+      function pulinho(comEmoji) {
+        if (!noChao() || pouco) { if (comEmoji) falar(['💚', '🎵', '⚔️', '❗'][Math.floor(Math.random() * 4)]); return; }
+        vy = -540; vx = 0; platKey = null; estado = 'ar'; tempo = 0;
+        if (comEmoji) falar(['💚', '🎵', '⚔️', '❗'][Math.floor(Math.random() * 4)]);
+      }
+
+      // Calcula um pulo até outro "chão". Devolve false se não alcança.
+      function planejarPulo(p) {
+        var a = p.ax0, b = p.ax1;
+        if (b < a) { a = b = (p.ax0 + p.ax1) / 2; }
+        var tx = trava(x + rand(-80, 80), a, b);
+        var dy = p.y - y;                       // negativo = o alvo está mais alto
+        if (dy < -MAXSUBIDA) return false;
+        var apice = Math.max(40, -dy + 36);     // altura que o pulo precisa ter
+        var vy0 = -Math.sqrt(2 * G * apice);
+        var t = (-vy0 + Math.sqrt(vy0 * vy0 + 2 * G * dy)) / G;
+        var vxx = (tx - x) / t;
+        if (Math.abs(vxx) > 380) return false;
+        vy = vy0; vx = vxx;
+        if (Math.abs(vx) > 10) dir = vx > 0 ? 1 : -1;
+        platKey = null; estado = 'ar'; tempo = 0;
+        return true;
+      }
+
+      // Escolhe sozinho para onde pular (só entre os chãos que aparecem na tela).
+      function pularParaOutra() {
+        var v0 = window.pageYOffset, v1 = v0 + window.innerHeight;
+        var cand = [];
+        for (var i = 0; i < plataformas.length; i++) {
+          var p = plataformas[i];
+          if (p.key === platKey || p.key === 'chao') continue;
+          var dy = p.y - y;
+          if (dy < -MAXSUBIDA || dy > 600) continue;
+          var dx = x < p.ax0 ? p.ax0 - x : (x > p.ax1 ? x - p.ax1 : 0);
+          if (dx > 280) continue;
+          if (p.y < v0 + 20 || p.y > v1 - 10) continue;
+          cand.push(p);
+        }
+        for (var t = 0; t < 4 && cand.length; t++) {
+          var k = Math.floor(Math.random() * cand.length);
+          var escolhido = cand.splice(k, 1)[0];
+          if (planejarPulo(escolhido)) return true;
+        }
+        return false;
+      }
+
+      // O que ele decide fazer quando cansa de ficar parado.
+      function decidir() {
+        var p = porChave(platKey);
+        if (!p) return;
+        var r = Math.random();
+        if (r < 0.4) {                                   // andar um pouco
+          var a = Math.max(p.ax0, 24), b = Math.min(p.ax1, W - 24);
+          var t = a + Math.random() * Math.max(0, b - a);
+          if (Math.abs(t - x) < 50) t = (x - a > b - x) ? a : b;
+          alvoX = t; dir = t > x ? 1 : -1; estado = 'andando'; tempo = 0;
+        } else if (r < 0.88) {                           // pular para outro lugar
+          if (!pularParaOutra()) pulinho(false);
+        } else {
+          pulinho(true);
+        }
+      }
+
+      function aterrissou() {
+        if (emBomba) { estado = 'parado'; tempo = 0; return; }
+        estado = 'parado'; tempo = 0; espera = rand(1.2, 3);
       }
 
       // ---------- O LOOP DA ANIMAÇÃO ----------
-      var ultimo = 0;
       function passo(agora) {
         requestAnimationFrame(passo);
-        var dt = Math.min(0.1, (agora - ultimo) / 1000 || 0);
+        var dt = Math.min(0.05, (agora - ultimo) / 1000 || 0);
         ultimo = agora;
-        if (!vivo || !pronto) return;
+        if (!pronto || estado === 'sumido') return;
 
-        tempoModo += dt;
+        medir();
+        plataformas = lerPlataformas();
+        tempo += dt;
 
-        if (pulando) {
-          pulo += dt / 0.45;
-          if (pulo >= 1) { pulando = false; pulo = 0; }
-        }
-
-        if (modo === 'parado') {
-          var i = CICLO_PARADO[Math.floor(agora / 380) % CICLO_PARADO.length];
-          desenhar(PARADO[i]);
-          if (!pouco && tempoModo > duracaoParado) {
-            var novo = Math.random() * maxX();
-            if (Math.abs(novo - x) < 40) novo = (x < maxX() / 2) ? maxX() : 0;
-            alvo = novo;
-            dir = alvo > x ? 1 : -1;
-            modo = 'andando'; tempoModo = 0;
-          }
+        if (estado === 'segurado') {
+          if (arrasto) { arrasto.vx *= Math.pow(0.05, dt); arrasto.vy *= Math.pow(0.05, dt); }
+        } else if (estado === 'explodido') {
+          vy += G * dt; x += vx * dt; y += vy * dt; giro += spin * dt;
+          if (y - window.pageYOffset > window.innerHeight + 160 || y > H + 160) sumirDeVez();
         } else {
-          x += dir * VELOCIDADE * dt;
-          var chegou = (dir === 1 && x >= alvo) || (dir === -1 && x <= alvo);
-          var quadros = dir === 1 ? DIREITA : ESQUERDA;
-          desenhar(quadros[Math.floor(tempoModo * 11) % quadros.length]);
-          if (chegou) {
-            x = alvo; modo = 'parado'; tempoModo = 0;
-            duracaoParado = 2 + Math.random() * 3;
+          var p = platKey ? porChave(platKey) : null;
+          if (platKey && !p) platKey = null;            // o chão sumiu: cai
+          if (platKey && p) {
+            y = p.y;
+            if (x < p.cx0 || x > p.cx1) platKey = null; // saiu da borda: cai
+          }
+          if (!platKey) {                               // no ar
+            if (estado !== 'ar') { estado = 'ar'; tempo = 0; }
+            vy += G * dt;
+            var nx = x + vx * dt, ny = y + vy * dt;
+            if (nx < 20) { nx = 20; vx = Math.abs(vx); }
+            if (nx > W - 20) { nx = W - 20; vx = -Math.abs(vx); }
+            if (vy >= 0) {
+              var pouso = achar(nx, y, ny);
+              if (pouso) { x = nx; y = pouso.y; vy = 0; vx = 0; platKey = pouso.key; aterrissou(); }
+              else { x = nx; y = ny; }
+            } else { x = nx; y = ny; }
+          }
+          if (platKey) {                                // no chão: comportamento
+            if (estado === 'ar') aterrissou();
+            if (!emBomba) {
+              if (estado === 'parado') {
+                if (!pouco && tempo > espera) decidir();
+              } else if (estado === 'andando') {
+                x += dir * 55 * dt;
+                if ((dir > 0 && x >= alvoX) || (dir < 0 && x <= alvoX)) {
+                  x = alvoX; estado = 'parado'; tempo = 0; espera = rand(1.5, 3.5);
+                }
+              }
+            }
           }
         }
-        aplicar();
+
+        atualizarBomba(dt);
+        renderizar(agora);
       }
-      requestAnimationFrame(passo);
+
+      // ---------- DESENHANDO O LINK ----------
+      function renderizar(agora) {
+        var q, jx = 0, jy = 0, rot = 0, L;
+
+        if (estado === 'explodido') {
+          q = FRENTE[3]; rot = giro;
+        } else if (estado === 'segurado') {
+          // Se debatendo: chuta de frente e vira de um lado para o outro.
+          var fase = Math.floor(agora / 160) % 4;
+          if (fase === 0 || fase === 2) q = FRENTE[Math.floor(agora / 80) % 10];
+          else q = (fase === 1 ? ESQUERDA : DIREITA)[Math.floor(agora / 70) % 10];
+          rot = trava(-(arrasto ? arrasto.vx : 0) * 0.025, -35, 35) + Math.sin(agora / 60) * 7;
+          jx = (Math.random() - 0.5) * 3; jy = (Math.random() - 0.5) * 3;
+          var sb = Math.floor(agora / 900) % 3;
+          if (sb !== ultimoSB) { ultimoSB = sb; falar(['😣', '💢', '😖'][sb], 1000); }
+        } else if (emBomba) {
+          q = FRENTE[(Math.floor(agora / 70) % 2) ? 1 : 4];   // tremendo de susto
+          jx = (Math.random() - 0.5) * 3;
+        } else if (estado === 'ar') {
+          L = dir > 0 ? DIREITA : ESQUERDA;
+          q = Math.abs(vx) > 20 ? L[vy < 0 ? 2 : 6] : FRENTE[vy < 0 ? 2 : 6];
+        } else if (estado === 'andando') {
+          L = dir > 0 ? DIREITA : ESQUERDA;
+          q = L[Math.floor(tempo * 11) % L.length];
+        } else {
+          q = PARADO[CICLO_PARADO[Math.floor(agora / 380) % CICLO_PARADO.length]];
+        }
+
+        desenhar(q);
+        tela.style.transform = rot ? 'rotate(' + rot.toFixed(1) + 'deg)' : '';
+        corpo.style.transform = 'translate(' + Math.round(x - LARG / 2 + jx) + 'px,' +
+                                Math.round(y - ALT + 2 + jy) + 'px)';
+      }
+
+      // ---------- ARRASTAR COM O MOUSE ----------
+      corpo.addEventListener('pointerdown', function (e) {
+        if (!vivo || emBomba || estado === 'explodido' || estado === 'sumido') return;
+        e.preventDefault();
+        try { corpo.setPointerCapture(e.pointerId); } catch (erro) {}
+        arrasto = { id: e.pointerId, px0: e.pageX, py0: e.pageY,
+                    offX: x - e.pageX, offY: y - e.pageY, mov: false,
+                    lpx: e.pageX, lpy: e.pageY, lt: performance.now(), vx: 0, vy: 0 };
+      });
+
+      corpo.addEventListener('pointermove', function (e) {
+        if (!arrasto || e.pointerId !== arrasto.id) return;
+        var dx = e.pageX - arrasto.px0, dy = e.pageY - arrasto.py0;
+        if (!arrasto.mov && Math.sqrt(dx * dx + dy * dy) > 6) {
+          arrasto.mov = true;
+          estado = 'segurado'; platKey = null; vx = 0; vy = 0;
+          corpo.classList.add('segurado');
+          tela.style.transformOrigin = '50% 10%';
+          ultimoSB = -1;
+        }
+        if (arrasto.mov) {
+          var agora = performance.now(), dtm = Math.max(1, agora - arrasto.lt);
+          arrasto.vx = 0.6 * arrasto.vx + 0.4 * ((e.pageX - arrasto.lpx) / dtm * 1000);
+          arrasto.vy = 0.6 * arrasto.vy + 0.4 * ((e.pageY - arrasto.lpy) / dtm * 1000);
+          arrasto.lpx = e.pageX; arrasto.lpy = e.pageY; arrasto.lt = agora;
+          x = trava(e.pageX + arrasto.offX, 20, W - 20);
+          y = trava(e.pageY + arrasto.offY, ALT, H);
+        }
+      });
+
+      function soltar(e) {
+        if (!arrasto || e.pointerId !== arrasto.id) return;
+        var a = arrasto;
+        arrasto = null;
+        corpo.classList.remove('segurado');
+        tela.style.transformOrigin = '50% 50%';
+        if (a.mov) {
+          // Soltou: ele cai (e sai voando se você jogou o mouse rápido).
+          estado = 'ar'; platKey = null; tempo = 0;
+          vx = trava(a.vx * 0.7, -900, 900);
+          vy = trava(a.vy * 0.7, -1100, 1100);
+          if (Math.abs(vx) > 10) dir = vx > 0 ? 1 : -1;
+          balao.classList.remove('mostrar');
+        } else {
+          toque();
+        }
+      }
+      corpo.addEventListener('pointerup', soltar);
+      corpo.addEventListener('pointercancel', soltar);
+
+      // 1 clique = pulinho · 2 cliques rápidos = bomba.
+      function toque() {
+        var t = performance.now();
+        if (t - ultimoToque < 380) { ultimoToque = 0; soltarBomba(); }
+        else { ultimoToque = t; pulinho(true); }
+      }
+
+      // ---------- A BOMBA ----------
+      function soltarBomba() {
+        if (emBomba || !vivo || estado === 'explodido' || estado === 'segurado' || estado === 'sumido') return;
+        emBomba = true;
+        if (estado === 'andando') { estado = 'parado'; tempo = 0; }
+        var el = document.createElement('div');
+        el.className = 'link-bomba';
+        el.innerHTML = '💣<span class="pavio">✨</span>';
+        mundo.appendChild(el);
+        bomba = { el: el, x: trava(x + (dir > 0 ? 26 : -26), 20, W - 20), y: y - 30,
+                  vy: -220, t: 0, pousou: false, rapido: false };
+        falar('😱', 2000);
+      }
+
+      function atualizarBomba(dt) {
+        if (!bomba) return;
+        bomba.t += dt;
+        if (!bomba.pousou) {
+          bomba.vy += G * dt;
+          var ny = bomba.y + bomba.vy * dt;
+          if (bomba.vy >= 0) {
+            var pp = achar(bomba.x, bomba.y, ny);
+            if (pp) { bomba.y = pp.y; bomba.pousou = true; }
+            else bomba.y = ny;
+          } else bomba.y = ny;
+        }
+        bomba.el.style.transform = 'translate(' + Math.round(bomba.x - 16) + 'px,' + Math.round(bomba.y - 30) + 'px)';
+        if (bomba.t > 0.9 && !bomba.rapido) { bomba.rapido = true; bomba.el.style.animationDuration = '0.14s'; }
+        if (bomba.t >= 1.8) explodirBomba();
+      }
+
+      function explodirBomba() {
+        var bx = bomba.x, by = bomba.y - 10;
+        bomba.el.remove();
+        bomba = null;
+
+        // Clarão e fogo.
+        clarao(bx, by, 22, 650);
+        clarao(bx, by, 12, 450);
+        faiscas(bx, by, 44, CORES_FOGO, 70, 220);
+
+        // O cartão treme.
+        if (!pouco && cartao.animate) {
+          cartao.animate([
+            { transform: 'translate(0,0)' },
+            { transform: 'translate(-7px,5px)' },
+            { transform: 'translate(6px,-4px)' },
+            { transform: 'translate(-4px,3px)' },
+            { transform: 'translate(3px,-2px)' },
+            { transform: 'translate(0,0)' }
+          ], { duration: 480, easing: 'ease-out' });
+        }
+
+        quebrarPalco(bx);
+
+        // O Link é lançado para cima, girando, e vai cair no fundo.
+        emBomba = false;
+        estado = 'explodido'; platKey = null; tempo = 0;
+        vy = -960;
+        vx = (x >= bx ? 1 : -1) * rand(110, 260);
+        spin = (Math.random() < 0.5 ? -1 : 1) * rand(500, 900);
+        giro = 0;
+        tela.style.transformOrigin = '50% 50%';
+        tela.style.filter = 'brightness(0.4) drop-shadow(0 4px 3px rgba(60, 45, 20, 0.35))';  // chamuscado
+        balao.classList.remove('mostrar');
+      }
+
+      // O chão do palco vira pedacinhos.
+      function quebrarPalco(bx) {
+        palcoQuebrado = true;
+        palco.classList.add('destruido');
+        var sx = window.pageXOffset, sy = window.pageYOffset;
+        var pr = palco.getBoundingClientRect();
+        for (var i = 0; i < 38; i++) {
+          var f = document.createElement('span');
+          f.className = 'link-faisca';
+          var tam = 6 + Math.floor(Math.random() * 3) * 3;
+          f.style.width = tam + 'px';
+          f.style.height = Math.max(4, tam - 2) + 'px';
+          f.style.background = CORES_PALCO[Math.floor(Math.random() * CORES_PALCO.length)];
+          var px = pr.left + sx + Math.random() * pr.width;
+          var py = pr.bottom + sy - 2;
+          f.style.left = px + 'px';
+          f.style.top = py + 'px';
+          mundo.appendChild(f);
+          var dx = (px - bx) * 0.6 + rand(-40, 40);
+          var altura = rand(80, 220);
+          if (f.animate) {
+            f.animate([
+              { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+              { transform: 'translate(' + (dx * 0.55) + 'px,' + (-altura) + 'px) rotate(' + rand(-200, 200) + 'deg)', opacity: 1, offset: 0.4 },
+              { transform: 'translate(' + dx + 'px,320px) rotate(' + rand(-500, 500) + 'deg)', opacity: 0 }
+            ], { duration: rand(1100, 1700), easing: 'ease-in' })
+              .onfinish = (function (el) { return function () { el.remove(); }; })(f);
+          } else { f.remove(); }
+        }
+      }
+
+      function sumirDeVez() {
+        estado = 'sumido';
+        vivo = false;
+        emBomba = false;
+        corpo.style.visibility = 'hidden';
+        balao.classList.remove('mostrar');
+      }
+
+      // ---------- VOLTAR PARA CASA ----------
+      function voltar() {
+        if (estado === 'explodido' || emBomba || estado === 'segurado') return;
+        if (estado === 'sumido') {                 // reconstrói o palco e traz o Link de volta
+          palcoQuebrado = false;
+          palco.classList.remove('destruido');
+          vivo = true;
+          tela.style.filter = '';
+          corpo.style.visibility = 'visible';
+        } else {
+          clarao(x, y - 30, 7, 400);
+          faiscas(x, y - 30, 12, CORES_MAGIA, 20, 60);
+        }
+        var pr = palco.getBoundingClientRect();
+        x = pr.left + window.pageXOffset + pr.width / 2;
+        y = pr.bottom + window.pageYOffset - 2;
+        vx = 0; vy = 0; giro = 0;
+        platKey = 'palco'; estado = 'parado'; tempo = 0; espera = 1.5;
+        tela.style.transformOrigin = '50% 50%';
+        clarao(x, y - 30, 7, 400);
+        faiscas(x, y - 30, 12, CORES_MAGIA, 20, 60);
+        falar('✨', 1200);
+        if (tela.animate) {
+          tela.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1)' }],
+                       { duration: 350, easing: 'ease-out' });
+        }
+      }
+
+      // Clicar na espada 🗡️ do topo chama o Link para casa.
+      var espada = document.querySelector('.emoji');
+      if (espada) {
+        espada.classList.add('clicavel');
+        espada.addEventListener('click', voltar);
+      }
 
       // ---------- INTERAGINDO COM A LISTA ----------
-      // Passou o mouse num item? O Link para, dá um pulinho e mostra o emoji dele.
+      // Passou o mouse num item? O Link mostra o emoji dele e pula até lá.
       var itens = document.querySelectorAll('li');
       for (var k = 0; k < itens.length; k++) {
         (function (li) {
           function reagir() {
-            if (!vivo) return;
+            if (!vivo || emBomba || !noChao()) return;
             var emoji = li.textContent.trim().split(' ')[0];
-            modo = 'parado'; tempoModo = 0; duracaoParado = 2.5;
-            falar(emoji);
-            pular();
+            falar(emoji, 1400);
+            if (pouco) return;
+            var alvo = porElemento(li);
+            if (alvo && alvo.key !== platKey && planejarPulo(alvo)) return;
+            pulinho(false);
           }
           li.addEventListener('mouseenter', reagir);
           li.addEventListener('touchstart', reagir, { passive: true });
         })(itens[k]);
       }
 
-      // ---------- A EXPLOSÃO ----------
-      var CORES = ['#3f8a2c', '#6fbf3e', '#ffd84d', '#fff3a8', '#ffffff', '#ff9a2e', '#b98d52'];
-
-      function explodir() {
-        var r  = corpo.getBoundingClientRect();
-        var pr = palco.getBoundingClientRect();
-        var cx = r.left - pr.left + r.width / 2;
-        var cy = r.top  - pr.top  + r.height / 2;
-
-        // O clarão no centro.
-        var clarao = document.createElement('div');
-        clarao.className = 'link-clarao';
-        clarao.style.left = cx + 'px';
-        clarao.style.top  = cy + 'px';
-        palco.appendChild(clarao);
-        if (clarao.animate) {
-          clarao.animate(
-            [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(11)', opacity: 0 }],
-            { duration: 450, easing: 'ease-out' }
-          ).onfinish = function () { clarao.remove(); };
-        } else { clarao.remove(); }
-
-        // As faíscas voando para todos os lados.
-        for (var n = 0; n < 32; n++) {
-          var f = document.createElement('span');
-          f.className = 'link-faisca';
-          var tam = 5 + Math.floor(Math.random() * 3) * 3;   // 5, 8 ou 11 px
-          f.style.width = f.style.height = tam + 'px';
-          f.style.background = CORES[Math.floor(Math.random() * CORES.length)];
-          f.style.left = (cx - tam / 2) + 'px';
-          f.style.top  = (cy - tam / 2) + 'px';
-          palco.appendChild(f);
-
-          var ang  = Math.random() * Math.PI * 2;
-          var dist = 50 + Math.random() * 90;
-          var dx = Math.cos(ang) * dist;
-          var dy = Math.sin(ang) * dist - 20;
-
-          if (f.animate) {
-            f.animate(
-              [
-                { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
-                { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (Math.random() * 540 - 270) + 'deg) scale(0.2)', opacity: 0 }
-              ],
-              { duration: 600 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.3,1)' }
-            ).onfinish = (function (el) { return function () { el.remove(); }; })(f);
-          } else { f.remove(); }
-        }
-      }
-
-      function sumir() {
-        if (!vivo) return;
-        vivo = false;
-        pulando = false;
-        balao.classList.remove('mostrar');
-        explodir();
-        // O Link some logo depois do clarão começar.
-        setTimeout(function () { corpo.style.visibility = 'hidden'; }, 90);
-      }
-
-      function voltar() {
-        if (vivo) return;
-        vivo = true;
-        x = Math.round(maxX() / 2); alvo = x;
-        modo = 'parado'; tempoModo = 0; duracaoParado = 1.5;
-        corpo.style.visibility = 'visible';
-        aplicar();
-        falar('✨');
-        pular();
-        if (corpo.animate && !pouco) {
-          corpo.firstElementChild; // (só para deixar claro: o balão fica dentro do corpo)
-          tela.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1)' }],
-                       { duration: 350, easing: 'ease-out' });
-        }
-      }
-
-      corpo.addEventListener('click', sumir);
-
-      // Clicar na espada 🗡️ do topo chama o Link de volta.
-      var espada = document.querySelector('.emoji');
-      if (espada) {
-        espada.classList.add('clicavel');
-        espada.addEventListener('click', voltar);
-      }
+      // ---------- COMEÇANDO ----------
+      medir();
+      var pr0 = palco.getBoundingClientRect();
+      x = pr0.left + window.pageXOffset + pr0.width / 2;
+      y = pr0.bottom + window.pageYOffset - 2;
+      plataformas = lerPlataformas();
+      requestAnimationFrame(passo);
     })();
   </script>
 </body>
