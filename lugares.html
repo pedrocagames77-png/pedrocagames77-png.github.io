@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  🌐 O MEU SITE — modelo da aula do AMS
+  =====================================================================
+
+  Este arquivo é o seu site inteiro. Ele tem três partes:
+
+    1. O CSS (dentro de <style>): é a ROUPA do site.
+       Cores, letras, tamanhos, cantos arredondados.
+
+    2. O HTML (dentro de <body>): é o ESQUELETO do site.
+       Os títulos, os textos e as listas.
+
+    3. O ROBÔ (dentro de <script>, lá no fim): faz o site se
+       atualizar sozinho quando você muda alguma coisa, sem F5.
+       Não precisa mexer nele.
+
+  Este texto aqui é um COMENTÁRIO: um bilhete para você, que o
+  navegador não mostra na página. No HTML, o comentário começa com
+  os sinais "menor, exclamação, traço, traço" e termina com
+  "traço, traço, maior". No CSS, começa com /* e termina com */.
+
+  🔒 REGRA DE PRIVACIDADE (vale para todo mundo):
+     Este site é PÚBLICO: qualquer pessoa na internet pode ver.
+     Por isso, fale de um INTERESSE seu (hobby, jogo, time, banda...).
+     ✅ Pode: só o seu primeiro nome ou um apelido (e é opcional).
+     ❌ Não pode: foto do seu rosto (nem de colegas), nome da escola,
+        cidade, telefone, e-mail, endereço ou rede social.
+  =====================================================================
+-->
+<html lang="pt-BR">
+<head>
+  <!-- "charset" faz os acentos e os emojis aparecerem certinho. -->
+  <meta charset="utf-8">
+
+  <!-- Esta linha deixa o site bonito no celular (não precisa mexer). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- ✏️ TROQUE: o texto que aparece na aba do navegador. -->
+  <title>Lugares - The Legend of Zelda - Ocarina of Time</title>
+
+  <style>
+    /*
+      ===============================================================
+      🎨 CSS = a ROUPA do site
+      ===============================================================
+      Cada bloco funciona assim:
+
+        quem { propriedade: valor; }
+
+      "quem" diz QUAL parte da página vai mudar (ex.: h1 = o título).
+      Dentro das chaves { } vão as mudanças, uma por linha,
+      sempre terminando com ponto e vírgula ;
+
+      Cores podem ser escritas em inglês (red, gold, white...)
+      ou com um código que começa com # (ex.: #ff7a59).
+      Procure "color picker" no Google para achar o código de qualquer cor.
+    */
+
+
+    /* ----- A PÁGINA INTEIRA (o fundo atrás de tudo) ----- */
+    body {
+      /* ✏️ TROQUE: a cor de fundo da página.
+         Aqui é um degradê (uma cor virando outra) de cima para baixo.
+         Quer uma cor só? Apague a linha de baixo e escreva, por exemplo:
+         background: #1b1b3a;                                          */
+      background: linear-gradient(145deg, #182b20, #344d35, #19291f);
+
+      /* ✏️ TROQUE: o tipo de letra do site todo.
+         Experimente: Verdana, Georgia, "Courier New", "Comic Sans MS",
+         "Trebuchet MS" ou Impact. Se o computador não tiver a primeira,
+         ele usa a próxima da lista.                                    */
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+
+      /* Espaço entre a borda da tela e o cartão. */
+      padding: 24px 16px;
+
+      /* Tira a margem que o navegador põe sozinho. */
+      margin: 0;
+
+      /* Faz o fundo cobrir a tela toda, mesmo com pouco texto. */
+      min-height: 100vh;
+      box-sizing: border-box;
+
+      background-attachment: fixed;
+    }
+
+
+    /* ----- O CARTÃO (a caixa clara no meio, com o conteúdo) ----- */
+    main {
+      /* ✏️ TROQUE: a cor do cartão. */
+      background: linear-gradient(145deg, #fff8e8, #f0e2c3, #f8edda);
+
+      /* ✏️ TROQUE: a cor do texto. */
+      color: #45372b;
+
+      /* Espaço entre a borda do cartão e o texto de dentro. */
+      padding: 38px 30px;
+
+      /* ✏️ TROQUE: o quanto os cantos são arredondados.
+         0px = cantos retos · 40px = bem redondinho.                    */
+      border-radius: 20px;
+
+      /* Largura máxima do cartão. No celular ele encolhe sozinho. */
+      max-width: 640px;
+
+      /* "auto" nas laterais centraliza o cartão na tela. */
+      margin: 24px auto;
+
+      /* Espaço entre as linhas de texto (deixa mais fácil de ler). */
+      line-height: 1.5;
+
+      border: 3px solid #b98d78;
+
+      box-shadow:
+        0 0 0 5px rgba(194, 157, 105, 0.18),
+        0 15px 45px rgba(0, 0, 0, 0.45),
+        inset 0 0 35px rgba(180, 143, 91, 0.12);
+
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* DETALHE DOURADO NO TOPO DO CARTÃO */
+    main::before {
+      content: "✦  ⚜  ✦";
+      display: block;
+      text-align: center;
+      color: #b98d52;
+      font-size: 22px;
+      letter-spacing: 8px;
+      margin-bottom: 20px;
+    }
+
+    /* DETALHE DECORATIVO NO FINAL DO CARTÃO */
+    main::after {
+      content: "✧  ◇  ✧";
+      display: block;
+      text-align: center;
+      color: #b98d52;
+      font-size: 22px;
+      letter-spacing: 8px;
+      margin-top: 22px;
+    }
+
+
+    /* ----- O EMOJI GRANDE lá em cima ----- */
+    .emoji {
+      /* ✏️ TROQUE: o tamanho do emoji. */
+      font-size: 80px;
+      text-align: center;
+      margin: 0;
+
+      filter: drop-shadow(0 5px 5px rgba(77, 55, 28, 0.25));
+    }
+
+
+    /* ----- O TÍTULO PRINCIPAL (h1) ----- */
+    h1 {
+      /* ✏️ TROQUE: a cor do título. */
+      color: #527344;
+
+      /* ✏️ TROQUE: o tamanho do título. */
+      font-size: 38px;
+
+      /* center = no meio · left = à esquerda · right = à direita */
+      text-align: center;
+      margin: 8px 0 20px;
+
+      /* Linhas mais juntinhas quando o título quebra (no celular). */
+      line-height: 1.2;
+
+      text-shadow: 1px 2px 2px rgba(164, 132, 77, 0.25);
+
+      letter-spacing: 1px;
+    }
+
+
+    /* ----- OS PARÁGRAFOS (p) ----- */
+    p {
+      /* ✏️ TROQUE: o tamanho das letras do texto. */
+      font-size: 19px;
+
+      line-height: 1.8;
+    }
+
+
+    /* ----- OS SUBTÍTULOS ("3 coisas que eu curto", "Quero aprender") ----- */
+    .subtitulo {
+      /* ✏️ TROQUE: a cor dos subtítulos. */
+      color: #42653c;
+      font-size: 24px;
+      font-weight: bold;
+      margin: 32px 0 12px;
+      border-bottom: 2px solid #c29a75;
+      padding-bottom: 8px;
+
+      text-shadow: 1px 1px 1px rgba(185, 141, 82, 0.15);
+    }
+
+
+    /* ----- A LISTA (ul) ----- */
+    ul {
+      /* Tira as bolinhas da lista: os emojis já fazem esse papel. */
+      list-style: none;
+      padding: 0;
+    }
+
+
+    /* ----- CADA ITEM DA LISTA (li) ----- */
+    li {
+      /* ✏️ TROQUE: a cor da caixinha de cada item. */
+      background: linear-gradient(100deg, #e8e3c9, #f0e7d0);
+
+      font-size: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-left: 5px solid #b98d78;
+
+      /* Espaço entre um item e outro. */
+      margin-bottom: 12px;
+
+      transition: all 0.25s ease;
+
+      box-shadow: 0 3px 8px rgba(74, 59, 38, 0.08);
+    }
+
+    /* EFEITO QUANDO PASSA O MOUSE NAS LISTAS */
+    li:hover {
+      transform: translateX(6px);
+      background: #e2e8d0;
+      border-left-color: #6c8b50;
+      box-shadow: 0 5px 12px rgba(74, 59, 38, 0.15);
+    }
+
+
+    /* ----- O RODAPÉ (a linha pequena no final) ----- */
+    .rodape {
+      font-size: 16px;
+      text-align: center;
+      opacity: 0.7;  /* deixa o texto um pouco mais clarinho */
+      margin-top: 32px;
+      color: #806653;
+    }
+
+    /* DETALHES PARA CELULARES */
+    @media (max-width: 500px) {
+      body {
+        padding: 12px 10px;
+      }
+
+      main {
+        padding: 25px 18px;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+
+      .emoji {
+        font-size: 65px;
+      }
+
+      p {
+        font-size: 17px;
+      }
+
+      .subtitulo {
+        font-size: 21px;
+      }
+
+      li {
+        font-size: 16px;
+      }
+    }
+
+    /* ANIMAÇÃO SUAVE DE ENTRADA */
+    @media (prefers-reduced-motion: no-preference) {
+      main {
+        animation: aparecer 0.8s ease-out;
+      }
+
+      @keyframes aparecer {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+
+
+    /*
+      ===============================================================
+      👸 PÁGINA LUGARES + PRINCESA ZELDA (parte nova)
+      ===============================================================
+      Tudo daqui para baixo é novo. Nada acima foi mudado.
+      A Zelda é desenhada a partir do arquivo "Zelda-sprites.png"
+      (que precisa estar na mesma pasta deste arquivo).
+    */
+
+    /* O LINK "VOLTAR AO INÍCIO" */
+    .voltar {
+      display: inline-block;
+      margin: 0 0 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid #c29a75;
+      color: #42653c;
+      background: rgba(255, 255, 255, 0.45);
+      font-size: 16px;
+      font-weight: bold;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .voltar:hover {
+      background: #e2e8d0;
+      border-color: #6c8b50;
+      transform: translateX(-3px);
+    }
+
+    .voltar.embaixo {
+      display: block;
+      width: max-content;
+      margin: 26px auto 0;
+    }
+
+    /* A cada lugar da lista, o nome fica em destaque. */
+    li strong {
+      color: #42653c;
+    }
+
+    /* O PALCO: a faixa logo abaixo do título, a "casa" da Zelda.
+       A linha pontilhada é o chão dela. */
+    .zelda-palco {
+      position: relative;
+      height: 100px;
+      margin: 0 0 14px;
+      border-bottom: 2px dotted rgba(185, 141, 82, 0.55);
+    }
+
+    /* O MUNDO DA ZELDA: uma camada transparente por cima da página,
+       onde ela anda, pula e flutua. Não atrapalha os cliques do resto. */
+    .zelda-mundo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* O CORPO DA ZELDA: a caixinha que se move pelo mundo.
+       (O tamanho exato é definido no script, pela variável ESCALA.) */
+    .zelda-corpo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .zelda-corpo.segurada {
+      cursor: grabbing;
+    }
+
+    .zelda-corpo canvas {
+      display: block;
+      filter: drop-shadow(0 3px 3px rgba(60, 45, 20, 0.35));
+      -webkit-user-drag: none;
+    }
+
+    /* O BALÃO DE FALA: fica NA FRENTE do sprite, logo acima da cabeça. */
+    .zelda-balao {
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      z-index: 3;
+      transform: translateX(-50%) scale(0.6);
+      background: #fffaf0;
+      border: 2px solid #c29a75;
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 1.35;
+      color: #45372b;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 3px 8px rgba(74, 59, 38, 0.2);
+    }
+
+    .zelda-balao::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      width: 10px;
+      height: 10px;
+      background: #fffaf0;
+      border-right: 2px solid #c29a75;
+      border-bottom: 2px solid #c29a75;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .zelda-balao.mostrar {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* AS FAÍSCAS que aparecem quando ela chega ou vai embora. */
+    .zelda-faisca {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* A espada/castelo do topo fica clicável quando a Zelda foi embora. */
+    .emoji.clicavel {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* AS PÉTALAS E FLORES que caem no final do "Bye bye!". */
+    .zelda-petalas {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .petala {
+      position: absolute;
+      left: 0;
+      top: 0;
+      will-change: transform, opacity;
+    }
+
+    .petala.css {
+      width: 12px;
+      height: 16px;
+      background: linear-gradient(135deg, #ffd0e2, #ff8fb8);
+      border-radius: 80% 0 80% 0;
+    }
+
+    .petala.flor {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    /*
+      O SITE FICANDO ROSA, DEVAGARINHO.
+      O script muda a variável --r de 0 (cores normais) até 1 (tudo rosa).
+      Cada cor abaixo é uma MISTURA entre a cor original e a cor rosa.
+    */
+    @supports (color: color-mix(in srgb, red 50%, blue)) {
+      body.rosa {
+        background: linear-gradient(145deg,
+          color-mix(in srgb, #182b20 calc((1 - var(--r)) * 100%), #5b2145),
+          color-mix(in srgb, #344d35 calc((1 - var(--r)) * 100%), #a8467a),
+          color-mix(in srgb, #19291f calc((1 - var(--r)) * 100%), #5b2145));
+        background-attachment: fixed;
+      }
+
+      body.rosa main {
+        background: linear-gradient(145deg,
+          color-mix(in srgb, #fff8e8 calc((1 - var(--r)) * 100%), #fff0f6),
+          color-mix(in srgb, #f0e2c3 calc((1 - var(--r)) * 100%), #ffd6e6),
+          color-mix(in srgb, #f8edda calc((1 - var(--r)) * 100%), #fff4f8));
+        color: color-mix(in srgb, #45372b calc((1 - var(--r)) * 100%), #5a2a40);
+        border-color: color-mix(in srgb, #b98d78 calc((1 - var(--r)) * 100%), #e58aac);
+      }
+
+      body.rosa main::before,
+      body.rosa main::after {
+        color: color-mix(in srgb, #b98d52 calc((1 - var(--r)) * 100%), #e58aac);
+      }
+
+      body.rosa h1 {
+        color: color-mix(in srgb, #527344 calc((1 - var(--r)) * 100%), #b02a6a);
+      }
+
+      body.rosa .subtitulo {
+        color: color-mix(in srgb, #42653c calc((1 - var(--r)) * 100%), #a02060);
+        border-bottom-color: color-mix(in srgb, #c29a75 calc((1 - var(--r)) * 100%), #e29ab8);
+      }
+
+      body.rosa li {
+        background: linear-gradient(100deg,
+          color-mix(in srgb, #e8e3c9 calc((1 - var(--r)) * 100%), #ffe0ec),
+          color-mix(in srgb, #f0e7d0 calc((1 - var(--r)) * 100%), #fff0f5));
+        border-left-color: color-mix(in srgb, #b98d78 calc((1 - var(--r)) * 100%), #e8799f);
+      }
+
+      body.rosa li:hover {
+        background: color-mix(in srgb, #e2e8d0 calc((1 - var(--r)) * 100%), #ffd0e2);
+        border-left-color: color-mix(in srgb, #6c8b50 calc((1 - var(--r)) * 100%), #e0608f);
+      }
+
+      body.rosa li strong,
+      body.rosa .voltar {
+        color: color-mix(in srgb, #42653c calc((1 - var(--r)) * 100%), #a02060);
+      }
+
+      body.rosa .rodape {
+        color: color-mix(in srgb, #806653 calc((1 - var(--r)) * 100%), #a0506f);
+      }
+    }
+
+    /* Navegadores bem antigos (sem "color-mix"): ficam rosa de uma vez. */
+    @supports not (color: color-mix(in srgb, red 50%, blue)) {
+      body.rosa { background: linear-gradient(145deg, #5b2145, #a8467a, #5b2145); background-attachment: fixed; }
+      body.rosa main { background: linear-gradient(145deg, #fff0f6, #ffd6e6, #fff4f8); color: #5a2a40; border-color: #e58aac; }
+      body.rosa h1, body.rosa .subtitulo { color: #b02a6a; }
+      body.rosa li { background: #ffe0ec; border-left-color: #e8799f; }
+    }
+
+    @media (max-width: 500px) {
+      .zelda-palco {
+        height: 92px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <!--
+    =================================================================
+    🦴 HTML = o ESQUELETO do site
+    =================================================================
+    O HTML é feito de "etiquetas" (tags). Cada parte abre e fecha:
+
+      <p>   abre um parágrafo
+      </p>  fecha o parágrafo (repare na barra /)
+
+    O texto que você vê na página fica ENTRE a abertura e o fechamento.
+    Troque só o texto e tome cuidado para não apagar os < > nem a /.
+  -->
+
+  <!-- <main> é o cartão claro do meio. Tudo do site fica aqui dentro. -->
+  <main>
+
+    <!-- 🔙 O caminho de volta para a tela inicial (index.html). -->
+    <a class="voltar" href="index.html">← Voltar ao início</a>
+
+    <!-- ✏️ TROQUE: o emoji que combina com o seu interesse.
+         No Windows, aperte a tecla Windows + ponto (.) para abrir os emojis. -->
+    <p class="emoji">🏰</p>
+
+    <!-- ✏️ TROQUE: o título do seu site. <h1> é o título principal. -->
+    <h1>Lugares de Hyrule</h1>
+
+    <!-- 👸 O PALCO DA ZELDA (parte nova): é a "casa" dela, logo abaixo
+         do título. Ela anda devagar e conversa. Segure e arraste,
+         sacuda, clique, ou clique 2 vezes! -->
+    <div class="zelda-palco" id="zeldaPalco">
+      <div class="zelda-corpo" id="zeldaCorpo" role="button" aria-label="Princesa Zelda em pixel art. Arraste, clique ou clique duas vezes!">
+        <div class="zelda-balao" id="zeldaBalao"></div>
+        <canvas id="zeldaTela"></canvas>
+      </div>
+    </div>
+
+    <!-- ✏️ TROQUE: uma ou duas frases contando sobre o seu interesse. -->
+    <p>
+      Hyrule é cheia de lugares inesquecíveis. Cada região tem seu povo,
+      sua música e seus segredos, e Link passa por todas elas durante
+      a aventura.
+    </p>
+
+    <!-- ✏️ TROQUE: o subtítulo da lista. -->
+    <p class="subtitulo">✦ Lugares para visitar</p>
+
+    <!-- <ul> é uma lista. Cada <li> é um item dela.
+         ✏️ TROQUE o texto de cada item. Quer mais um item?
+         Copie uma linha inteira de <li> até </li> e cole embaixo. -->
+    <ul>
+      <li>🌳 <strong>Floresta Kokiri:</strong> a casa de Link, protegida pela Grande Árvore Deku.</li>
+      <li>🏰 <strong>Castelo de Hyrule:</strong> onde Link conhece a princesa Zelda.</li>
+      <li>⏳ <strong>Templo do Tempo:</strong> o lugar da Espada Mestra.</li>
+      <li>🐎 <strong>Rancho Lon Lon:</strong> o lar de Malon e da égua Epona.</li>
+      <li>🌋 <strong>Montanha da Morte:</strong> a morada dos Gorons.</li>
+      <li>💧 <strong>Domínio Zora:</strong> águas claras e o lar dos Zoras.</li>
+      <li>🏜️ <strong>Deserto Gerudo:</strong> areia, vento e a fortaleza das Gerudo.</li>
+    </ul>
+
+    <!-- ✏️ TROQUE: mais uma parte do site, com um subtítulo e um texto. -->
+    <p class="subtitulo">✦ Quero conhecer</p>
+    <p>
+      Quero explorar todos os cantos de Hyrule outra vez e encontrar
+      cada segredo escondido pelo caminho.
+    </p>
+
+    <!-- 🔙 De novo o caminho de volta, no final da página. -->
+    <a class="voltar embaixo" href="index.html">← Voltar ao início</a>
+
+    <!-- ✏️ TROQUE: o seu PRIMEIRO NOME ou um apelido. Também pode apagar.
+         🔒 Nada de sobrenome, escola, cidade ou contato. -->
+    <p class="rodape">Feito com HTML e CSS por um fã de Zelda ✨</p>
+
+  </main>
+
+  <!--
+    🤖 O ROBÔ QUE ATUALIZA SOZINHO (não precisa mexer nem apagar)
+
+
+
+    Isto é JavaScript, a terceira linguagem da web: ela dá COMPORTAMENTO
+    para a página. De 10 em 10 segundos, o robô pergunta para o GitHub
+    se o seu site mudou. Se mudou, ele recarrega a página sozinho.
+    Assim, depois do commit, é só esperar: não precisa apertar F5.
+
+    No laboratório o robô fica parado (lá o resultado já muda na hora).
+  -->
+  <script>
+    // Aqui o robô guarda o seu site do jeito que ele está agora.
+    let versaoGuardada = null;
+
+    // A tarefa do robô: buscar o site de novo e comparar.
+    async function conferir() {
+      try {
+        // Pede o site ao GitHub, sem usar a cópia velha do navegador.
+        const resposta = await fetch(location.pathname + '?robo=' + Date.now(), { cache: 'no-store' });
+        const versaoNova = await resposta.text();
+
+        if (versaoGuardada === null) {
+          versaoGuardada = versaoNova;   // primeira vez: só guarda
+        } else if (versaoNova !== versaoGuardada) {
+          location.reload();             // mudou: recarrega a página
+        }
+      } catch (erro) {
+        // Sem internet agora? Tudo bem: tenta de novo daqui a pouco.
+      }
+    }
+
+    // Só liga o robô quando o site está no ar (endereço com http).
+    if (location.protocol.startsWith('http')) {
+      conferir();
+      setInterval(conferir, 10000);    // 10000 milissegundos = 10 segundos
+    }
+
+
+  </script>
+
+  <!--
+    👸 O CÉREBRO DA ZELDA (parte nova, é outro <script>, separado do robô)
+
+    O que a Zelda faz:
+      • fica em pé, piscando, e de vez em quando dá uma voltinha curta
+        (sempre virada para o lado em que anda), acena ou diz uma frase;
+      • de vez em quando pula para outro lugar da página;
+      • SEGURE e ARRASTE: ela fica pendurada e assustada. SACUDA e ela
+        reclama e fica tonta. Soltou? Ela cai;
+      • 1 clique: ela dá um pulinho;
+      • 2 cliques rápidos: ela diz "Bye bye!", pula e cai bem devagar.
+        Quando chega ao fim da página, caem pétalas e flores e o site
+        vai ficando rosa aos poucos;
+      • clicar no castelo 🏰 do topo traz a Zelda de volta e o site
+        volta às cores normais.
+
+    O desenho vem do arquivo "Zelda-sprites.png". Cada "quadro" abaixo é
+    um pedacinho da folha: x e y dizem onde ele começa, w e h o tamanho
+    e ax é o ponto onde ficam os pés (para ela não "tremer").
+    Se um dia você trocar a imagem, aumente o número depois de "?v=".
+  -->
+  <script>
+    (function () {
+      var palco  = document.getElementById('zeldaPalco');
+      var corpo  = document.getElementById('zeldaCorpo');
+      var tela   = document.getElementById('zeldaTela');
+      var balao  = document.getElementById('zeldaBalao');
+      var cartao = document.querySelector('main');
+      var emojiTopo = document.querySelector('.emoji');
+      if (!palco || !corpo || !tela || !tela.getContext || !cartao) return;
+
+      // ✏️ O TAMANHO DA ZELDA: 0.5 = metade do tamanho do sprite.
+      // Quer maior? Suba (0.6, 0.7). Quer menor? Desça (0.4).
+      var ESCALA = 0.5;
+
+      // ✏️ O QUE ELA FALA de vez em quando (pode trocar, apagar ou aumentar).
+      var FALAS = [
+        'Bem-vindo a Hyrule!',
+        'Já visitou o Castelo?',
+        'Cuidado com os Poes!',
+        '♪ Zelda\'s Lullaby ♪',
+        'Procure a Espada Mestra!'
+      ];
+
+      // ✏️ AS CURIOSIDADES (ainda vazio): quando você escrever os textos,
+      // coloque aqui entre aspas e separados por vírgula. Ao clicar nela,
+      // ela mostra uma delas. Enquanto estiver vazio, ela só pula.
+      var CURIOSIDADES = [
+        // 'Exemplo: A ocarina é um instrumento de sopro muito antigo.',
+      ];
+
+      var CW = 120, CH = 150;          // tamanho do desenho (em pixels da imagem)
+      tela.width = CW; tela.height = CH;
+      var LW = Math.round(CW * ESCALA), LH = Math.round(CH * ESCALA);
+      corpo.style.width  = tela.style.width  = LW + 'px';
+      corpo.style.height = tela.style.height = LH + 'px';
+
+      var ctx = tela.getContext('2d');
+
+      // Quem prefere menos movimento: ela não passeia nem solta pétalas.
+      var pouco = window.matchMedia &&
+                  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function rand(a, b) { return a + Math.random() * (b - a); }
+      function trava(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function sorteia(lista) { return lista[Math.floor(Math.random() * lista.length)]; }
+
+      // ---------- O MUNDO (camada por cima da página) ----------
+      var mundo = document.createElement('div');
+      mundo.className = 'zelda-mundo';
+      document.body.appendChild(mundo);
+      mundo.appendChild(corpo);   // tira a Zelda do palco e põe no mundo
+
+      // ---------- OS QUADROS DA FOLHA DE SPRITES ----------
+      // As linhas de andar são ~15% menores no desenho original,
+      // então "e: 1.15" aumenta esses quadros para ela não encolher.
+      var PARADA = { x: 35,  y: 15,  w: 64, h: 128, ax: 32 };   // de frente
+      var PISCA  = { x: 131, y: 305, w: 63, h: 132, ax: 31 };   // olhos fechados
+      var SUSTO  = { x: 232, y: 298, w: 76, h: 139, ax: 33 };   // assustada
+      var ACENO  = { x: 334, y: 305, w: 82, h: 132, ax: 34 };   // acenando
+      var ANDA = [                                               // andando para a DIREITA
+        { x: 22,  y: 169, w: 58, h: 111, ax: 32, e: 1.15 },
+        { x: 105, y: 168, w: 60, h: 112, ax: 29, e: 1.15 },
+        { x: 187, y: 168, w: 63, h: 112, ax: 30, e: 1.15 },
+        { x: 272, y: 169, w: 64, h: 111, ax: 31, e: 1.15 },
+        { x: 356, y: 168, w: 61, h: 112, ax: 29, e: 1.15 },
+        { x: 438, y: 169, w: 61, h: 109, ax: 31, e: 1.15 },
+        { x: 519, y: 168, w: 58, h: 112, ax: 31, e: 1.15 },
+        { x: 601, y: 169, w: 58, h: 108, ax: 30, e: 1.15 }
+      ];
+
+      // ---------- CARREGANDO A IMAGEM ----------
+      var img = new Image();
+      var pronto = false;
+      // ✏️ O caminho da imagem (mesma pasta deste arquivo).
+      // Atenção: o nome tem Z maiúsculo, igual ao arquivo no GitHub.
+      img.src = 'Zelda-sprites.png?v=1';
+      img.onload = function () { pronto = true; };
+      img.onerror = function () {   // sem imagem, some sem quebrar o site
+        palco.style.display = 'none';
+        mundo.style.display = 'none';
+        estado = 'sumida';
+      };
+
+      // Desenha um quadro. "espelhar" vira o desenho para a esquerda.
+      function desenhar(q, espelhar) {
+        var e = q.e || 1;
+        var dw = Math.round(q.w * e), dh = Math.round(q.h * e);
+        var dx = Math.round(CW / 2 - q.ax * e), dy = CH - dh;
+        ctx.clearRect(0, 0, CW, CH);
+        ctx.imageSmoothingEnabled = (e !== 1);
+        ctx.save();
+        if (espelhar) { ctx.translate(CW, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(img, q.x, q.y, q.w, q.h, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      // ---------- ESTADO DA ZELDA ----------
+      // estado: 'parado', 'andando', 'acenando', 'ar' (pulando/caindo),
+      //         'segurada', 'tchau' (acenando o Bye bye), 'flutuando'
+      //         (caindo devagar), 'fim' (chegou embaixo) ou 'sumida'.
+      var estado = 'parado';
+      var x = 0, y = 0;            // posição dos PÉS na página (pixels)
+      var vx = 0, vy = 0;          // velocidade
+      var G = 1500;                // gravidade normal
+      var G_LENTA = 260;           // gravidade do "Bye bye" (cai devagar)
+      var V_MAX_LENTA = 105;       // velocidade máxima dessa queda
+      var MAXSUBIDA = 190;         // o quanto ela consegue pular para cima
+      var VELOCIDADE = 34;         // pixels por segundo andando
+      var platKey = 'palco';       // em qual "chão" ela está (null = no ar)
+      var dir = 1;                 // 1 = direita, -1 = esquerda
+      var tempo = 0;               // tempo no estado atual
+      var espera = 3;              // quanto tempo ela fica parada
+      var alvoX = 0;               // para onde ela quer andar
+      var distAndada = 0;          // para sincronizar os pés com o chão
+      var tonta = false;
+      var segue = true;            // a tela acompanha a queda do "Bye bye"
+      var arrasto = null;
+      var ultimoToque = 0;
+      var plataformas = [];
+      var H = 0, W = 0;
+      var ultimo = 0;
+      var ultimoSusto = -1;
+
+      // ---------- MEDINDO A PÁGINA ----------
+      function medir() {
+        var r = cartao.getBoundingClientRect();
+        var h = Math.max(window.innerHeight, r.bottom + window.pageYOffset + 48);
+        if (h !== H) { H = h; mundo.style.height = H + 'px'; }
+        W = mundo.clientWidth || window.innerWidth;
+      }
+
+      // Os "chãos" onde ela pode pisar: o palco, os itens da lista e os
+      // subtítulos (ela pisa na borda de cima deles).
+      function lerPlataformas() {
+        var sx = window.pageXOffset, sy = window.pageYOffset, lista = [];
+        var cr = cartao.getBoundingClientRect();
+        var pr = palco.getBoundingClientRect();
+        lista.push({ key: 'palco', y: pr.bottom + sy - 2,
+                     cx0: pr.left + sx, cx1: pr.right + sx,
+                     ax0: pr.left + sx + 20, ax1: pr.right + sx - 20 });
+        var els = document.querySelectorAll('main li, main .subtitulo');
+        for (var i = 0; i < els.length; i++) {
+          var r = els[i].getBoundingClientRect();
+          if (r.width < 10 || r.height < 5) continue;
+          lista.push({ key: 'e' + i, y: r.top + sy + 3,
+                       cx0: r.left + sx, cx1: r.right + sx,
+                       ax0: r.left + sx + 20, ax1: r.right + sx - 20 });
+        }
+        // O chão lá embaixo da página.
+        lista.push({ key: 'chao', y: H - 12, cx0: -100000, cx1: 100000,
+                     ax0: cr.left + sx - 100, ax1: cr.right + sx + 100 });
+        return lista;
+      }
+
+      function porChave(k) {
+        for (var i = 0; i < plataformas.length; i++) if (plataformas[i].key === k) return plataformas[i];
+        return null;
+      }
+      // Procura um chão que ela atravessou caindo de y0 até y1.
+      function achar(px, y0, y1) {
+        var melhor = null;
+        for (var i = 0; i < plataformas.length; i++) {
+          var p = plataformas[i];
+          if (px >= p.cx0 && px <= p.cx1 && y0 <= p.y + 1 && y1 >= p.y) {
+            if (!melhor || p.y < melhor.y) melhor = p;
+          }
+        }
+        return melhor;
+      }
+
+      // ---------- BALÃO DE FALA ----------
+      var timerBalao = null;
+      function falar(txt, ms) {
+        balao.textContent = txt;
+        balao.classList.add('mostrar');
+        clearTimeout(timerBalao);
+        timerBalao = setTimeout(function () { balao.classList.remove('mostrar'); }, ms || 2200);
+      }
+
+      // ---------- FAÍSCAS ----------
+      function faiscas(px, py, n) {
+        if (pouco) return;
+        for (var i = 0; i < n; i++) {
+          var f = document.createElement('span');
+          f.className = 'zelda-faisca';
+          f.textContent = sorteia(['✨', '✦', '🌸', '💖']);
+          f.style.left = px + 'px';
+          f.style.top = py + 'px';
+          mundo.appendChild(f);
+          var ang = rand(0, Math.PI * 2), dist = rand(25, 70);
+          if (f.animate) {
+            f.animate([
+              { transform: 'translate(0,0) scale(0.6)', opacity: 1 },
+              { transform: 'translate(' + (Math.cos(ang) * dist) + 'px,' + (Math.sin(ang) * dist - 20) + 'px) scale(1.1)', opacity: 0 }
+            ], { duration: rand(700, 1200), easing: 'ease-out' })
+              .onfinish = (function (el) { return function () { el.remove(); }; })(f);
+          } else { f.remove(); }
+        }
+      }
+
+      // ---------- AÇÕES DA ZELDA ----------
+      function noChao() {
+        return platKey !== null && (estado === 'parado' || estado === 'andando' || estado === 'acenando');
+      }
+
+      function pulinho() {
+        if (!noChao()) return;
+        vy = -430; vx = 0; platKey = null; estado = 'ar'; tempo = 0;
+      }
+
+      // Calcula um pulo até outro "chão". Devolve false se não alcança.
+      function planejarPulo(p) {
+        var a = p.ax0, b = p.ax1;
+        if (b < a) { a = b = (p.ax0 + p.ax1) / 2; }
+        var tx = trava(x + rand(-60, 60), a, b);
+        var dy = p.y - y;
+        if (dy < -MAXSUBIDA) return false;
+        var apice = Math.max(40, -dy + 36);
+        var vy0 = -Math.sqrt(2 * G * apice);
+        var t = (-vy0 + Math.sqrt(vy0 * vy0 + 2 * G * dy)) / G;
+        var vxx = (tx - x) / t;
+        if (Math.abs(vxx) > 260) return false;
+        vy = vy0; vx = vxx;
+        if (Math.abs(vx) > 10) dir = vx > 0 ? 1 : -1;
+        platKey = null; estado = 'ar'; tempo = 0;
+        return true;
+      }
+
+      // Escolhe sozinha para onde pular (só entre os chãos que aparecem na tela).
+      function pularParaOutra() {
+        var v0 = window.pageYOffset, v1 = v0 + window.innerHeight;
+        var cand = [];
+        for (var i = 0; i
