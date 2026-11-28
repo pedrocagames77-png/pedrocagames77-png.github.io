@@ -916,4 +916,367 @@
       function pularParaOutra() {
         var v0 = window.pageYOffset, v1 = v0 + window.innerHeight;
         var cand = [];
-        for (var i = 0; i
+        for (var i = 0; i < plataformas.length; i++) {
+          var p = plataformas[i];
+          if (p.key === platKey || p.key === 'chao') continue;
+          var dy = p.y - y;
+          if (dy < -MAXSUBIDA || dy > 400) continue;
+          var dx = x < p.ax0 ? p.ax0 - x : (x > p.ax1 ? x - p.ax1 : 0);
+          if (dx > 220) continue;
+          if (p.y < v0 + 20 || p.y > v1 - 10) continue;
+          cand.push(p);
+        }
+        for (var t = 0; t < 4 && cand.length; t++) {
+          var escolhido = cand.splice(Math.floor(Math.random() * cand.length), 1)[0];
+          if (planejarPulo(escolhido)) return true;
+        }
+        return false;
+      }
+
+      // O que ela decide fazer quando cansa de ficar parada (poucas vezes).
+      function decidir() {
+        var p = porChave(platKey);
+        if (!p) return;
+        var r = Math.random();
+        if (r < 0.5) {                                   // uma voltinha curta
+          var a = Math.max(p.ax0, 24), b = Math.min(p.ax1, W - 24);
+          var d = Math.random() < 0.5 ? -1 : 1;
+          var t = x + d * rand(60, 150);
+          if (t < a || t > b) t = x - d * rand(60, 150);   // vai para o outro lado
+          t = trava(t, a, b);
+          if (Math.abs(t - x) < 25) { espera = rand(3, 5); tempo = 0; return; }
+          alvoX = t; dir = t > x ? 1 : -1; estado = 'andando'; tempo = 0; distAndada = 0;
+        } else if (r < 0.8) {                            // acena e diz uma frase
+          estado = 'acenando'; tempo = 0;
+          falar(sorteia(FALAS), 2600);
+        } else {                                         // pula para outro lugar
+          if (!pularParaOutra()) { espera = rand(3, 6); tempo = 0; }
+        }
+      }
+
+      function aterrissou() {
+        estado = 'parado'; tempo = 0; espera = rand(4.5, 9);
+        if (tonta) { tonta = false; espera = 2.5; falar('💫', 1600); }
+      }
+
+      // ---------- O LOOP DA ANIMAÇÃO ----------
+      function passo(agora) {
+        requestAnimationFrame(passo);
+        var dt = Math.min(0.05, (agora - ultimo) / 1000 || 0);
+        ultimo = agora;
+        if (!pronto || estado === 'sumida') return;
+
+        medir();
+        plataformas = lerPlataformas();
+        tempo += dt;
+
+        if (estado === 'segurada') {
+          // posição vem do mouse (ver "ARRASTAR" mais abaixo)
+        } else if (estado === 'tchau') {
+          // acena parada por um instante e depois pula para cima
+          if (tempo > 1.4) {
+            estado = 'flutuando'; tempo = 0;
+            vy = -300; vx = 0; platKey = null;
+          }
+        } else if (estado === 'flutuando') {
+          // cai devagar, balançando de leve, atravessando tudo
+          vy = Math.min(vy + G_LENTA * dt, V_MAX_LENTA);
+          y += vy * dt;
+          x += Math.sin(tempo * 2.2) * 14 * dt;
+          if (segue && !pouco) window.scrollTo(0, Math.max(0, y - window.innerHeight * 0.6));
+          if (y >= H - 6) { y = H - 6; chegouAoFim(); }
+        } else {
+          var p = platKey ? porChave(platKey) : null;
+          if (platKey && !p) platKey = null;             // o chão sumiu: cai
+          if (platKey && p) {
+            y = p.y;
+            if (x < p.cx0 || x > p.cx1) platKey = null; // saiu da borda: cai
+          }
+          if (!platKey) {                                // no ar
+            if (estado !== 'ar') { estado = 'ar'; tempo = 0; }
+            vy += G * dt;
+            var nx = x + vx * dt, ny = y + vy * dt;
+            if (nx < 20) { nx = 20; vx = Math.abs(vx); }
+            if (nx > W - 20) { nx = W - 20; vx = -Math.abs(vx); }
+            if (vy >= 0) {
+              var pouso = achar(nx, y, ny);
+              if (pouso) { x = nx; y = pouso.y; vy = 0; vx = 0; platKey = pouso.key; aterrissou(); }
+              else { x = nx; y = ny; }
+            } else { x = nx; y = ny; }
+          }
+          if (platKey) {                                 // no chão: comportamento
+            if (estado === 'ar') aterrissou();
+            if (estado === 'parado') {
+              if (!pouco && tempo > espera) decidir();
+            } else if (estado === 'andando') {
+              var passoPx = dir * VELOCIDADE * dt;
+              x += passoPx; distAndada += Math.abs(passoPx);
+              if ((dir > 0 && x >= alvoX) || (dir < 0 && x <= alvoX)) {
+                x = alvoX; estado = 'parado'; tempo = 0; espera = rand(4.5, 9);
+              }
+            } else if (estado === 'acenando') {
+              if (tempo > 1.8) { estado = 'parado'; tempo = 0; espera = rand(5, 10); }
+            }
+          }
+        }
+
+        renderizar(agora);
+      }
+
+      // ---------- DESENHANDO A ZELDA ----------
+      function renderizar(agora) {
+        var q = PARADA, espelhar = dir < 0, rot = 0, jx = 0, jy = 0;
+
+        if (estado === 'segurada') {
+          q = SUSTO;
+          var sacudindo = (agora - ultimaSacudida) < 700;
+          rot = trava(-(arrasto ? arrasto.vx : 0) * 0.03, -40, 40) + Math.sin(agora / (sacudindo ? 45 : 90)) * (sacudindo ? 14 : 6);
+          if (sacudindo) { jx = (Math.random() - 0.5) * 3; jy = (Math.random() - 0.5) * 3; }
+          var sb = Math.floor(agora / 1200) % 3;
+          if (sb !== ultimoSusto && !sacudindo) { ultimoSusto = sb; falar(['Ai!', 'Me solta!', 'Ei!'][sb], 1000); }
+        } else if (estado === 'tchau') {
+          q = ACENO; espelhar = false;
+        } else if (estado === 'flutuando') {
+          q = ACENO; espelhar = false;
+          rot = Math.sin(tempo * 2.2) * 4;
+        } else if (estado === 'ar') {
+          q = Math.abs(vx) > 15 ? ANDA[3] : PARADA;
+        } else if (estado === 'andando') {
+          q = ANDA[Math.floor(distAndada / 5) % ANDA.length];
+        } else if (estado === 'acenando') {
+          q = ACENO; espelhar = false;
+        } else {
+          // parada: pisca de vez em quando
+          espelhar = false;
+          q = ((agora % 3800) < 170) ? PISCA : PARADA;
+        }
+
+        desenhar(q, espelhar);
+        tela.style.transformOrigin = (estado === 'segurada') ? '50% 12%' : '50% 100%';
+        tela.style.transform = rot ? 'rotate(' + rot.toFixed(1) + 'deg)' : '';
+        corpo.style.transform = 'translate(' + Math.round(x - LW / 2 + jx) + 'px,' +
+                                Math.round(y - LH + jy) + 'px)';
+      }
+
+      // ---------- ARRASTAR E SACUDIR ----------
+      var ultimaSacudida = -9999;
+      var mudancasDir = [];
+      var ultSinal = 0;
+      var sacudiu = false;
+
+      corpo.addEventListener('pointerdown', function (e) {
+        if (estado === 'sumida' || estado === 'tchau' || estado === 'flutuando' || estado === 'fim') return;
+        e.preventDefault();
+        try { corpo.setPointerCapture(e.pointerId); } catch (erro) {}
+        arrasto = { id: e.pointerId, px0: e.pageX, py0: e.pageY,
+                    offX: x - e.pageX, offY: y - e.pageY, mov: false,
+                    lpx: e.pageX, lpy: e.pageY, lt: performance.now(), vx: 0, vy: 0 };
+        mudancasDir = []; ultSinal = 0; sacudiu = false;
+      });
+
+      corpo.addEventListener('pointermove', function (e) {
+        if (!arrasto || e.pointerId !== arrasto.id) return;
+        var dx = e.pageX - arrasto.px0, dy = e.pageY - arrasto.py0;
+        if (!arrasto.mov && Math.sqrt(dx * dx + dy * dy) > 6) {
+          arrasto.mov = true;
+          estado = 'segurada'; platKey = null; vx = 0; vy = 0; ultimoSusto = -1;
+          corpo.classList.add('segurada');
+        }
+        if (arrasto.mov) {
+          var agora = performance.now(), dtm = Math.max(1, agora - arrasto.lt);
+          arrasto.vx = 0.6 * arrasto.vx + 0.4 * ((e.pageX - arrasto.lpx) / dtm * 1000);
+          arrasto.vy = 0.6 * arrasto.vy + 0.4 * ((e.pageY - arrasto.lpy) / dtm * 1000);
+          arrasto.lpx = e.pageX; arrasto.lpy = e.pageY; arrasto.lt = agora;
+          x = trava(e.pageX + arrasto.offX, 20, W - 20);
+          y = trava(e.pageY + arrasto.offY, LH, H);
+
+          // Detecta SACUDIDA: o mouse muda de direção várias vezes, rápido.
+          if (Math.abs(arrasto.vx) > 350) {
+            var sinal = arrasto.vx > 0 ? 1 : -1;
+            if (ultSinal !== 0 && sinal !== ultSinal) mudancasDir.push(agora);
+            ultSinal = sinal;
+          }
+          mudancasDir = mudancasDir.filter(function (t) { return agora - t < 900; });
+          if (mudancasDir.length >= 4 && agora - ultimaSacudida > 1300) {
+            ultimaSacudida = agora; sacudiu = true; tonta = true;
+            falar(sorteia(['Calma, calma!', 'Estou ficando tonta!', 'Aaah!']), 1300);
+          }
+        }
+      });
+
+      function soltar(e) {
+        if (!arrasto || e.pointerId !== arrasto.id) return;
+        var a = arrasto;
+        arrasto = null;
+        corpo.classList.remove('segurada');
+        if (a.mov) {
+          // Soltou: ela cai (e é arremessada se você jogou o mouse rápido).
+          estado = 'ar'; platKey = null; tempo = 0;
+          vx = trava(a.vx * 0.6, -700, 700);
+          vy = trava(a.vy * 0.6, -900, 900);
+          if (Math.abs(vx) > 10) dir = vx > 0 ? 1 : -1;
+          if (!sacudiu) tonta = false;
+          balao.classList.remove('mostrar');
+        } else {
+          toqueX = e.pageX; toqueY = e.pageY;
+          toque();
+        }
+      }
+      corpo.addEventListener('pointerup', soltar);
+      corpo.addEventListener('pointercancel', soltar);
+
+      // 1 clique = pulinho · 2 cliques rápidos = "Bye bye!".
+      var toqueX = 0, toqueY = 0;
+      function toque() {
+        if (estado === 'tchau' || estado === 'flutuando' || estado === 'fim' || estado === 'sumida') return;
+        ultimoToque = performance.now();
+        pulinho();
+        falar(CURIOSIDADES.length ? sorteia(CURIOSIDADES) : '✨', CURIOSIDADES.length ? 4500 : 900);
+      }
+
+      // O segundo clique é detectado aqui, logo que o dedo/mouse encosta.
+      // Assim funciona mesmo que ela já tenha saído do lugar no pulinho
+      // do primeiro clique (basta clicar perto de onde ela estava).
+      document.addEventListener('pointerdown', function (e) {
+        var agora = performance.now();
+        if (ultimoToque && agora - ultimoToque < 380) {
+          var d = Math.hypot(e.pageX - toqueX, e.pageY - toqueY);
+          if (d < 90) { ultimoToque = 0; tchau(); }
+        }
+      }, true);
+
+      // ---------- O "BYE BYE!" ----------
+      function tchau() {
+        if (estado === 'segurada' || estado === 'tchau' || estado === 'flutuando' || estado === 'fim' || estado === 'sumida') return;
+        estado = 'tchau'; tempo = 0; vx = 0; vy = 0; segue = true;
+        falar('Bye bye!', 2200);
+      }
+
+      // Quando ela chega ao fim da página: caem pétalas e o site fica rosa.
+      function chegouAoFim() {
+        estado = 'fim'; tempo = 0;
+        faiscas(x, y - LH / 2, 10);
+        iniciarRosa();
+        if (tela.animate && !pouco) {
+          tela.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400, easing: 'ease-in', fill: 'forwards' });
+        }
+        setTimeout(function () {
+          estado = 'sumida';
+          corpo.style.visibility = 'hidden';
+          balao.classList.remove('mostrar');
+        }, pouco ? 50 : 1450);
+      }
+
+      // Os dois eventos abaixo "soltam" a tela da queda da Zelda se você
+      // mesmo começar a rolar a página.
+      function parouDeSeguir() { segue = false; }
+      window.addEventListener('wheel', parouDeSeguir, { passive: true });
+      window.addEventListener('touchstart', parouDeSeguir, { passive: true });
+      window.addEventListener('keydown', parouDeSeguir);
+
+      // ---------- O SITE FICANDO ROSA (devagar) ----------
+      var rosaAlvo = 0, rosaValor = 0, rosaRodando = false;
+
+      function suave(t) { return t * t * (3 - 2 * t); }
+
+      function animarRosa() {
+        if (rosaRodando) return;
+        rosaRodando = true;
+        var antes = performance.now();
+        (function frame(agora) {
+          var dt = Math.min(0.1, (agora - antes) / 1000); antes = agora;
+          var vel = rosaAlvo > rosaValor ? 1 / 9 : 1 / 4;      // sobe em 9s, desce em 4s
+          if (rosaAlvo > rosaValor) rosaValor = Math.min(rosaAlvo, rosaValor + vel * dt);
+          else rosaValor = Math.max(rosaAlvo, rosaValor - vel * dt);
+          document.body.style.setProperty('--r', suave(rosaValor).toFixed(3));
+          if (rosaValor === rosaAlvo) {
+            rosaRodando = false;
+            if (rosaAlvo === 0) {
+              document.body.classList.remove('rosa');
+              document.body.style.removeProperty('--r');
+            }
+            return;
+          }
+          requestAnimationFrame(frame);
+        })(antes);
+      }
+
+      // ---------- PÉTALAS E FLORES ----------
+      var camadaPetalas = document.createElement('div');
+      camadaPetalas.className = 'zelda-petalas';
+      document.body.appendChild(camadaPetalas);
+      var timerPetalas = null, petalasNaTela = 0;
+      var FLORES = ['🌸', '🌷', '🌺', '💮', '🌼'];
+
+      function criarPetala() {
+        if (petalasNaTela > 55 || !camadaPetalas.animate) return;
+        var el = document.createElement('span');
+        var flor = Math.random() < 0.35;
+        el.className = 'petala ' + (flor ? 'flor' : 'css');
+        if (flor) el.textContent = sorteia(FLORES);
+        else el.style.transform = 'scale(' + rand(0.7, 1.4).toFixed(2) + ')';
+        var left = rand(0, window.innerWidth - 20);
+        el.style.left = left + 'px';
+        camadaPetalas.appendChild(el);
+        petalasNaTela++;
+        var altura = window.innerHeight + 60, bal = rand(30, 90) * (Math.random() < 0.5 ? -1 : 1);
+        var giro = rand(180, 600) * (Math.random() < 0.5 ? -1 : 1);
+        el.animate([
+          { transform: 'translate(0,-40px) rotate(0deg)', opacity: 0 },
+          { transform: 'translate(' + (bal * 0.5) + 'px,' + (altura * 0.1) + 'px) rotate(' + (giro * 0.1) + 'deg)', opacity: 1, offset: 0.08 },
+          { transform: 'translate(' + (-bal * 0.4) + 'px,' + (altura * 0.55) + 'px) rotate(' + (giro * 0.55) + 'deg)', opacity: 1, offset: 0.55 },
+          { transform: 'translate(' + (bal * 0.6) + 'px,' + altura + 'px) rotate(' + giro + 'deg)', opacity: 0.85 }
+        ], { duration: rand(7000, 12000), easing: 'linear' })
+          .onfinish = function () { el.remove(); petalasNaTela--; };
+      }
+
+      function iniciarRosa() {
+        document.body.classList.add('rosa');
+        rosaAlvo = 1;
+        animarRosa();
+        if (!pouco && !timerPetalas) {
+          for (var i = 0; i < 10; i++) setTimeout(criarPetala, i * 120);
+          timerPetalas = setInterval(criarPetala, 320);
+        }
+      }
+
+      function pararRosa() {
+        rosaAlvo = 0;
+        animarRosa();
+        clearInterval(timerPetalas); timerPetalas = null;
+      }
+
+      // ---------- VOLTAR PARA CASA ----------
+      // Clicar no castelo 🏰 do topo traz a Zelda de volta (e o site volta ao normal).
+      function voltar() {
+        if (estado !== 'sumida' || !pronto) return;
+        pararRosa();
+        var pr = palco.getBoundingClientRect();
+        x = pr.left + window.pageXOffset + pr.width / 2;
+        y = pr.bottom + window.pageYOffset - 2;
+        vx = 0; vy = 0; dir = 1; tonta = false;
+        platKey = 'palco'; estado = 'parado'; tempo = 0; espera = 3;
+        corpo.style.visibility = 'visible';
+        tela.getAnimations && tela.getAnimations().forEach(function (a) { a.cancel(); });
+        tela.style.opacity = '';
+        faiscas(x, y - LH / 2, 10);
+        falar('Voltei! 💖', 2000);
+        window.scrollTo({ top: Math.max(0, y - window.innerHeight * 0.5), behavior: pouco ? 'auto' : 'smooth' });
+      }
+
+      if (emojiTopo) {
+        emojiTopo.classList.add('clicavel');
+        emojiTopo.addEventListener('click', voltar);
+      }
+
+      // ---------- COMEÇANDO ----------
+      medir();
+      var pr0 = palco.getBoundingClientRect();
+      x = pr0.left + window.pageXOffset + pr0.width / 2;
+      y = pr0.bottom + window.pageYOffset - 2;
+      plataformas = lerPlataformas();
+      requestAnimationFrame(passo);
+    })();
+  </script>
+</body>
+</html>
